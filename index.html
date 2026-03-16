@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almaty Minimalist Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Lexend (Headings) & Inter (Body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        heading: ['Lexend', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'] 
+                    },
+                    colors: {
+                        primary: '#10b981', // Emerald Green (Mountain nature color)
+                        brandDark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, nav span { font-family: 'Lexend', sans-serif; }
+        .card-transition { transition: all 0.5s cubic-bezier(0.2, 1, 0.3, 1); }
+        .card-transition:hover { transform: translateY(-8px) scale(1.01); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .filter-active { background-color: #10b981; color: white; box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4); }
+    </style>
+</head>
+<body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Header -->
+    <nav class="sticky top-0 z-50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border-b border-slate-100 dark:border-slate-800">
+        <div class="container mx-auto px-6 py-5 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl font-extrabold tracking-tighter uppercase text-slate-900 dark:text-white">Almaty<span class="text-primary">Guide</span></span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 transition-colors">
+                    <i id="theme-icon" class="fas fa-moon text-slate-600 dark:text-yellow-400"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="pt-20 pb-16">
+        <div class="container mx-auto px-6 text-center">
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-8">
+                Қаланың <span class="text-primary italic font-light">асыл</span> мекендері
+            </h1>
+            <div class="max-w-2xl mx-auto relative">
+                <i class="fas fa-search absolute left-6 top-1/2 -translate-y-1/2 text-slate-300"></i>
+                <input type="text" id="search-input" placeholder="Іздеу (мысалы: Шымбұлақ, Navat...)" 
+                class="w-full bg-slate-50 dark:bg-slate-900 border-none pl-14 pr-8 py-5 rounded-[24px] text-lg focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="container mx-auto px-6 mb-12">
+        <div class="flex space-x-3 overflow-x-auto no-scrollbar justify-start md:justify-center" id="category-bar">
+            <!-- Buttons from JS -->
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <main class="container mx-auto px-6 pb-32">
+        <div id="places-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+            <!-- Cards from JS -->
+        </div>
+        <div id="no-results" class="hidden text-center py-20">
+            <p class="text-slate-400 text-xl">Ештеңе табылмады. Басқа сөз жазып көріңіз.</p>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-slate-900/30 backdrop-blur-md">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-4xl max-h-[90vh] rounded-[40px] overflow-hidden shadow-2xl flex flex-col md:flex-row relative animate-in fade-in zoom-in duration-300">
+            <button onclick="closeModal()" class="absolute top-6 right-6 w-12 h-12 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center shadow-lg z-50">
+                <i class="fas fa-times text-slate-900"></i>
+            </button>
+            <div id="modal-img-container" class="md:w-1/2 h-80 md:h-auto overflow-hidden"></div>
+            <div id="modal-body" class="md:w-1/2 p-10 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[200] translate-y-32 opacity-0 transition-all duration-500">
+        <div class="bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl font-semibold flex items-center space-x-3">
+            <i class="fas fa-check-circle text-primary"></i>
+            <span id="toast-text"></span>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. КЕМІНДЕ 30+ БІРЕГЕЙ НЫСАН ЖИНАҒЫ ---
+        const DATA = [
+            // ТАУЛАР (Mountains) - Бірегей атаулар
+            { id: 1, name: "Шымбұлақ", category: "mountains", label: "Таулар", price: "4500 ₸", img: "https://images.unsplash.com/photo-1551632811-561732d1e306", desc: "Орталық Азиядағы ең танымал тау-шаңғы курорты. Іле Алатауының көрікті шатқалында орналасқан." },
+            { id: 2, name: "Медеу", category: "mountains", label: "Таулар", price: "500 ₸", img: "https://images.unsplash.com/photo-1549893072-4bc678117f45", desc: "Әлемдегі ең биік таулы мұз айдыны. Теңіз деңгейінен 1691 метр биіктікте орналасқан." },
+            { id: 3, name: "Көк-Төбе", category: "mountains", label: "Таулар", price: "3000 ₸", img: "https://images.unsplash.com/photo-1589104761134-8025287f3747", desc: "Қаланың ең биік нүктесі. Мұнда атақты телемұнара мен демалыс паркі орналасқан." },
+            { id: 4, name: "Үлкен Алматы көлі", category: "mountains", label: "Таулар", price: "Тегін", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b", desc: "Тянь-Шань тауларындағы таңғажайып көгілдір көл. Фотосессияларға арналған таптырмас мекен." },
+            { id: 5, name: "Бутаковка", category: "mountains", label: "Таулар", price: "500 ₸", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb", desc: "Сарқырамаларымен танымал шатқал. Жаяу серуендеуге (hiking) өте қолайлы." },
+            { id: 6, name: "Көк-Жайлау", category: "mountains", label: "Таулар", price: "Тегін", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b", desc: "Ең танымал туристік соқпақ. Қаланың үстінен қарайтын керемет панорама." },
+            { id: 7, name: "Алма-Арасан", category: "mountains", label: "Таулар", price: "500 ₸", img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470", desc: "Ыстық бұлақтары мен таза өзені бар демалыс аймағы." },
+            { id: 8, name: "Фурманов шыңы", category: "mountains", label: "Таулар", price: "Тегін", img: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1", desc: "Шыңдағы танымал әткеншектерімен белгілі тау соқпағы." },
+            { id: 9, name: "Горельник", category: "mountains", label: "Таулар", price: "Тегін", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e", desc: "Табиғи ыстық су көздері мен сарқырамалары бар шатқал." },
+            { id: 10, name: "Тұйықсу", category: "mountains", label: "Таулар", price: "500 ₸", img: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4", desc: "Мұздықтар мен альпинистер лагері орналасқан биік таулы аймақ." },
+
+            // АСХАНА (Restaurants) - Бірегей атаулар
+            { id: 11, name: "Navat", category: "food", label: "Асхана", price: "8000 ₸", img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5", desc: "Шығыс стиліндегі мейрамхана. Ұлттық дәмдер мен жайлы атмосфера." },
+            { id: 12, name: "Del Papa", category: "food", label: "Асхана", price: "6000 ₸", img: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4", desc: "Итальяндық асхананың үздік үлгілері. Дәмді паста мен пицца." },
+            { id: 13, name: "Kishlak", category: "food", label: "Асхана", price: "9000 ₸", img: "https://images.unsplash.com/photo-1552566626-52f8b828add9", desc: "Орта Азия халықтарының ас мәзірі. Этно-стильдегі интерьер." },
+            { id: 14, name: "Villa dei Fiori", category: "food", label: "Асхана", price: "20000 ₸", img: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0", desc: "Премиум деңгейдегі еуропалық мейрамхана. Талғампаз жандарға арналған." },
+            { id: 15, name: "Line Brew", category: "food", label: "Асхана", price: "12000 ₸", img: "https://images.unsplash.com/photo-1544148103-0773bf10d330", desc: "Ортағасырлық замок стиліндегі мейрамхана. Стейктер мен авторлық сусындар." },
+            { id: 16, name: "Afsona", category: "food", label: "Асхана", price: "7000 ₸", img: "https://images.unsplash.com/photo-1559339352-11d035aa65de", desc: "Заманауи өзбек асханасы. Жаңа піскен нан мен палау." },
+            { id: 17, name: "Sancak", category: "food", label: "Асхана", price: "6500 ₸", img: "https://images.unsplash.com/photo-1574071318508-1cdbad80ad38", desc: "Түрік асханасының Алматыдағы басты мекені. Керемет кәуаптар." },
+            { id: 18, name: "Bao", category: "food", label: "Асхана", price: "5500 ₸", img: "https://images.unsplash.com/photo-1585238342024-78d387f4a707", desc: "Паназиялық асхана. Стильді интерьер мен дәмді воктар." },
+            { id: 19, name: "Paul Bakery", category: "food", label: "Асхана", price: "4000 ₸", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff", desc: "Француздық наубайхана. Ең дәмді круассандар мен кофе." },
+            { id: 20, name: "Cafe Central", category: "food", label: "Асхана", price: "8500 ₸", img: "https://images.unsplash.com/photo-1554118811-1e0d58224f24", desc: "Қаланың қақ ортасындағы стильді мейрамхана. Кездесулерге арналған орын." },
+
+            // МӘДЕНИЕТ ЖӘНЕ ПАРКТЕР (Culture & Parks)
+            { id: 21, name: "Абай театры", category: "culture", label: "Мәдениет", price: "3000 ₸", img: "https://images.unsplash.com/photo-1503095396549-807a8bc36674", desc: "Опера және балет театры. Тарихи ғимарат пен керемет қойылымдар." },
+            { id: 22, name: "Қастеев мұражайы", category: "culture", label: "Мәдениет", price: "1000 ₸", img: "https://images.unsplash.com/photo-1554902843-260abc6c6397", desc: "Өнердің барлық түрі жиналған Қазақстандағы ең ірі мұражай." },
+            { id: 23, name: "Тұңғыш Президент бағы", category: "parks", label: "Парктер", price: "Тегін", img: "https://images.unsplash.com/photo-1444021465936-c6ca81d39b84", desc: "Қаланың ең үлкен әрі әдемі саябағы. Гүлзарлар мен субұрқақтар." },
+            { id: 24, name: "28 Панфиловшылар паркі", category: "parks", label: "Парктер", price: "Тегін", img: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b", desc: "Мәңгілік алау мен Вознесенск соборы орналасқан тарихи парк." },
+            { id: 25, name: "Ботаникалық бақ", category: "parks", label: "Парктер", price: "900 ₸", img: "https://images.unsplash.com/photo-1546514355-7fdc90ccbd43", desc: "Әлемнің түкпір-түкпірінен жиналған бірегей өсімдіктер мекені." },
+            { id: 26, name: "Арбат көшесі", category: "culture", label: "Мәдениет", price: "Тегін", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3", desc: "Жаяу жүргіншілер көшесі. Суретшілер мен музыканттардың орталығы." },
+            { id: 27, name: "Орталық мұражай", category: "culture", label: "Мәдениет", price: "500 ₸", img: "https://images.unsplash.com/photo-1518998053502-5190a2418a0d", desc: "Қазақстанның ежелгі дәуірден бүгінге дейінгі тарихы." },
+            { id: 28, name: "Лермонтов театры", category: "culture", label: "Мәдениет", price: "2500 ₸", img: "https://images.unsplash.com/photo-1525920980995-f8a382bf42c5", desc: "Орыс драма театры. Классикалық қойылымдар." },
+            { id: 29, name: "Ауэзов театры", category: "culture", label: "Мәдениет", price: "2000 ₸", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401", desc: "Қазақ драма театры. Ұлттық қойылымдардың қара шаңырағы." },
+            { id: 30, name: "Орталық парк", category: "parks", label: "Парктер", price: "Тегін", img: "https://images.unsplash.com/photo-1510797215324-95aa89f43c33", desc: "Балаларға арналған аттракциондар мен қайық айлағы бар парк." },
+            { id: 31, name: "Ганди саябағы", category: "parks", label: "Парктер", price: "Тегін", img: "https://images.unsplash.com/photo-1546514355-7fdc90ccbd43", desc: "Қаланың жайлы әрі тыныш демалыс орындарының бірі." }
+        ];
+
+        // --- 2. ЖОБА ЛОГИКАСЫ ---
+        let state = { filter: 'all', search: '' };
+
+        const categories = [
+            { id: 'all', name: 'Барлығы', icon: 'fa-border-all' },
+            { id: 'mountains', name: 'Таулар', icon: 'fa-mountain' },
+            { id: 'food', name: 'Асхана', icon: 'fa-utensils' },
+            { id: 'parks', name: 'Парктер', icon: 'fa-tree' },
+            { id: 'culture', name: 'Мәдениет', icon: 'fa-masks-theater' }
+        ];
+
+        function renderGrid() {
+            const grid = document.getElementById('places-grid');
+            const noResults = document.getElementById('no-results');
+            
+            const filtered = DATA.filter(item => {
+                const matchCat = state.filter === 'all' || item.category === state.filter;
+                const matchSearch = item.name.toLowerCase().includes(state.search.toLowerCase());
+                return matchCat && matchSearch;
+            });
+
+            if(filtered.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+                grid.innerHTML = filtered.map(p => `
+                    <div class="card-transition bg-white dark:bg-slate-900 rounded-[32px] overflow-hidden cursor-pointer border border-slate-100 dark:border-slate-800" onclick="openModal(${p.id})">
+                        <div class="h-64 overflow-hidden">
+                            <img src="${p.img}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+                        </div>
+                        <div class="p-8">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-primary bg-primary/5 px-3 py-1 rounded-full">${p.label}</span>
+                                <div class="text-slate-400 text-xs font-semibold"><i class="fas fa-star text-yellow-400 mr-1"></i>4.9</div>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4 leading-tight">${p.name}</h3>
+                            <div class="flex justify-between items-center pt-4 border-t border-slate-50 dark:border-slate-800">
+                                <span class="text-slate-900 dark:text-white font-extrabold text-lg">${p.price}</span>
+                                <button onclick="event.stopPropagation(); showToast('Таңдаулыға қосылды!')" class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-50 dark:bg-slate-800 text-slate-300 hover:text-red-500 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderFilters() {
+            const bar = document.getElementById('category-bar');
+            bar.innerHTML = categories.map(c => `
+                <button onclick="setFilter('${c.id}')" class="px-8 py-4 rounded-2xl whitespace-nowrap font-bold transition-all flex items-center space-x-3 border border-slate-100 dark:border-slate-800
+                ${state.filter === c.id ? 'filter-active' : 'bg-white dark:bg-slate-900 text-slate-500 hover:bg-slate-50'}">
+                    <i class="fas ${c.icon} text-sm"></i>
+                    <span>${c.name}</span>
+                </button>
+            `).join('');
+        }
+
+        window.setFilter = (id) => { state.filter = id; renderFilters(); renderGrid(); };
+        
+        window.openModal = (id) => {
+            const p = DATA.find(x => x.id === id);
+            const imgBox = document.getElementById('modal-img-container');
+            const bodyBox = document.getElementById('modal-body');
+            
+            imgBox.innerHTML = `<img src="${p.img}" class="w-full h-full object-cover">`;
+            bodyBox.innerHTML = `
+                <div class="flex items-center space-x-2 mb-4">
+                    <span class="text-primary font-bold text-xs uppercase tracking-widest">${p.label}</span>
+                </div>
+                <h2 class="text-4xl font-black mb-6 dark:text-white leading-tight">${p.name}</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-lg leading-relaxed mb-10">${p.desc}</p>
+                <div class="flex items-center justify-between p-8 bg-slate-50 dark:bg-slate-800 rounded-[24px]">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-1">Бағасы</p>
+                        <p class="text-3xl font-black text-primary">${p.price}</p>
+                    </div>
+                    <button onclick="showToast('Сапар сәтті жоспарланды!')" class="bg-slate-900 dark:bg-primary text-white px-10 py-5 rounded-2xl font-bold shadow-xl transition-transform active:scale-95">Бару</button>
+                </div>
+            `;
+            document.getElementById('modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeModal = () => {
+            document.getElementById('modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        window.showToast = (msg) => {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = msg;
+            t.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-32', 'opacity-0'), 3000);
+        };
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            state.search = e.target.value;
+            renderGrid();
+        });
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('theme-icon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // INIT
+        renderFilters();
+        renderGrid();
+    </script>
+</body>
+</html>
